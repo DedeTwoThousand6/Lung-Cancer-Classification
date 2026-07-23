@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Identifikasi - PulmoVision</title>
+    <meta name="description" content="Hasil identifikasi klasifikasi kanker paru-paru menggunakan Transfer Learning EfficientNetB0.">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Lottie -->
+    <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.9.14/dist/dotlottie-wc.js" type="module"></script>
+</head>
+
+<body>
+
+    <!-- Background Blobs -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div class="split-card">
+        <!-- Kiri: Info Hasil -->
+        <div class="split-left">
+            <dotlottie-wc src="https://lottie.host/e9b9579c-6e16-4ada-bca2-7533d57c5249/KShbm4esSe.lottie" style="width: 220px; height: 220px; margin-bottom: -1.5rem; margin-top: -1.5rem;" autoplay loop></dotlottie-wc>
+            <h1>Teridentifikasi!</h1>
+
+            <div class="info-box">
+                <p style="font-weight: 600; color: var(--text-main); margin-bottom: 0.5rem;">
+                    <i class="fa-solid fa-circle-info" style="margin-right: 6px;"></i>
+                    Tentang Jaringan Ini
+                </p>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">
+                    Model <strong style="color: var(--primary-light);">EfficientNetB0 Transfer Learning</strong> berhasil menganalisis gambar Anda.
+                    Jaringan yang teridentifikasi adalah
+                    <strong style="color: var(--primary-light);">{{ prediction }}</strong>.
+                </p>
+            </div>
+
+            <div class="info-box" style="border-left-color: var(--secondary); margin-top: 1rem;">
+                <p style="font-weight: 600; color: var(--text-main); margin-bottom: 0.5rem;">
+                    <i class="fa-solid fa-lightbulb" style="margin-right: 6px;"></i>
+                    Info Model
+                </p>
+                <p style="color: var(--text-muted); font-size: 0.88rem;">
+                    Arsitektur: EfficientNetB0 (ImageNet pretrained)<br>
+                    Kelas: 3 Jenis Sel (Benign, Adeno, Squamous)<br>
+                    Ukuran input: 224 × 224 px
+                </p>
+            </div>
+        </div>
+
+        <!-- Kanan: Hasil Prediksi -->
+        <div class="split-right">
+            <h2 style="margin-bottom: 0.5rem;">Hasil Analisis</h2>
+
+            <img src="/{{ image_path.replace('\\', '/') }}" alt="Uploaded Image" class="result-image">
+
+            <p
+                style="margin-bottom: 0.3rem; color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                Jenis Sel Teridentifikasi
+            </p>
+
+            <div class="prediction-badge">
+                <i class="fa-solid fa-tag"></i>
+                {{ prediction }}
+            </div>
+
+            <!-- Confidence Bar -->
+            <div class="confidence-bar-container">
+                <div class="confidence-label">
+                    <span><i class="fa-solid fa-star" style="margin-right: 4px;"></i> Tingkat Keyakinan</span>
+                    <span style="color: var(--primary-light); font-weight: 600;">{{ confidence }}%</span>
+                </div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: {{ confidence }}%;"></div>
+                </div>
+            </div>
+
+            <!-- Top 3 Prediksi -->
+            <p class="top3-title">
+                <i class="fa-solid fa-crown" style="margin-right: 6px;"></i>
+                Prediksi Kelas Lainnya
+            </p>
+            <div class="top3-list">
+                {% for item in top3 %}
+                <div class="top3-item">
+                    <span class="top3-rank">#{{ loop.index }}</span>
+                    <span class="top3-name">{{ item.name }}</span>
+                    <span class="top3-pct">{{ item.confidence }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button onclick="window.location.href='/'" class="btn-primary" style="margin-top: 1.2rem;">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Analisis Gambar Lain
+            </button>
+        </div>
+    </div>
+
+</body>
+
+</html>

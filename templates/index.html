@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulmoVision - Lung Cancer Classification</title>
+    <meta name="description"
+        content="Aplikasi klasifikasi kanker paru-paru menggunakan Deep Learning Transfer Learning EfficientNetB0.">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Lottie -->
+    <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.9.14/dist/dotlottie-wc.js" type="module"></script>
+</head>
+
+<body>
+
+    <!-- Background Blobs -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <h2>Menganalisis Jaringan...</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Model EfficientNetB0 sedang memproses gambar</p>
+    </div>
+
+    <div class="split-card">
+        <!-- Kiri: Info dan Deskripsi -->
+        <div class="split-left">
+            <div class="algo-chip">
+                <i class="fa-solid fa-layer-group"></i>
+                Transfer Learning EfficientNetB0
+            </div>
+            
+            <dotlottie-wc src="https://lottie.host/e9b9579c-6e16-4ada-bca2-7533d57c5249/KShbm4esSe.lottie" style="width: 220px; height: 220px; margin: -1rem 0;" autoplay loop></dotlottie-wc>
+            
+            <h1>PulmoVision</h1>
+            <p class="subtitle">Teknologi kecerdasan buatan berbasis Transfer Learning EfficientNetB0 untuk mendeteksi klasifikasi kanker paru-paru secara otomatis dari citra histopatologi.</p>
+
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">Jenis Sel</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">EffNet</div>
+                    <div class="stat-label">Arsitektur</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">224px</div>
+                    <div class="stat-label">Input Size</div>
+                </div>
+            </div>
+            
+            <div class="info-box info-box-bordered" style="margin-top: 1rem; width: 100%;">
+                <p style="font-size: 0.75rem; color: var(--text-main); margin-bottom: 0.3rem;"><i class="fa-solid fa-circle-info"></i> Kelas Identifikasi</p>
+                <div style="display: flex; gap: 8px; font-size: 0.7rem; color: var(--text-muted); justify-content: center; flex-wrap: wrap;">
+                    <span><span style="color:#10b981;">●</span> Benign Tissue</span>
+                    <span><span style="color:#ef4444;">●</span> Adenocarcinoma</span>
+                    <span><span style="color:#a855f7;">●</span> Squamous Cell Carcinoma</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kanan: Form Prediksi -->
+        <div class="split-right">
+            <h2 style="margin-bottom: 0.4rem;">Mulai Identifikasi</h2>
+            <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.5rem;">Unggah gambar histopatologi jaringan paru-paru</p>
+            <form action="/predict" method="POST" enctype="multipart/form-data" id="uploadForm" style="width: 100%;">
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" name="image" id="fileInput" accept="image/*" required style="z-index: 10;">
+                    <div id="uploadPlaceholder">
+                        <i class="fa-solid fa-microscope upload-icon"></i>
+                        <h3>Pilih atau Tarik Gambar</h3>
+                        <p class="text-muted" style="margin-top: 0.5rem; font-size: 0.88rem; color: var(--text-muted);">
+                            Mendukung JPG, PNG, JPEG</p>
+                    </div>
+                    <div id="previewContainer" style="display: none; width: 100%; text-align: center;">
+                        <img id="imagePreview" class="preview-image" src="" alt="Preview" style="display: inline-block;">
+                        <p style="margin-top: 0.6rem; font-size: 0.85rem; color: var(--primary-light); font-weight: 600;">
+                            <i class="fa-solid fa-pen"></i> Klik area ini untuk ganti foto
+                        </p>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" id="submitBtn" disabled>
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Analisis Jaringan
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+        const submitBtn = document.getElementById('submitBtn');
+        const uploadForm = document.getElementById('uploadForm');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+
+        fileInput.addEventListener('change', function () {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    imagePreview.src = e.target.result;
+                    document.getElementById('previewContainer').style.display = 'block';
+                    uploadPlaceholder.style.display = 'none';
+                    submitBtn.disabled = false;
+                }
+                reader.readAsDataURL(file);
+            } else {
+                document.getElementById('previewContainer').style.display = 'none';
+                uploadPlaceholder.style.display = 'flex';
+                submitBtn.disabled = true;
+            }
+        });
+
+        uploadForm.addEventListener('submit', function () {
+            loadingOverlay.classList.add('active');
+        });
+    </script>
+</body>
+
+</html>
